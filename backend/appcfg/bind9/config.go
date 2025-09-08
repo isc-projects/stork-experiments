@@ -10,6 +10,17 @@ import (
 
 const DefaultViewName = "_default"
 
+// Checks if the configuration contains no-parse directives.
+func (c *Config) HasNoParse() bool {
+	for _, statement := range c.Statements {
+		if statement.HasNoParse() {
+			return true
+		}
+	}
+	return false
+}
+
+// Returns the options or nil if the options are not found.
 func (c *Config) GetOptions() *Options {
 	for _, statement := range c.Statements {
 		if statement.Options != nil {
@@ -78,9 +89,9 @@ func (c *Config) getKeyFromAddressMatchList(level int, addressMatchList *Address
 		case element.ACL != nil:
 			// Recursively search for a key in the inline ACL.
 			return c.getKeyFromAddressMatchList(level+1, element.ACL.AddressMatchList)
-		case element.ACLName != "":
+		case element.IPAddressOrACLName != "":
 			// Recursively search for a key in the referenced ACL.
-			acl := c.GetACL(element.ACLName)
+			acl := c.GetACL(element.IPAddressOrACLName)
 			if acl != nil {
 				return c.getKeyFromAddressMatchList(level+1, acl.AddressMatchList)
 			}
